@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#12345a"><meta name="description" content="Invoice Maker - create, save, print and share professional invoices.">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg" type="image/svg+xml">
+<title>Invoice Maker</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+:root{--navy:#12345a;--blue:#2563eb;--blue2:#1d4ed8;--bg:#f3f6fb;--ink:#172033;--muted:#64748b;--line:#e2e8f0;--green:#059669;--white:#fff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:Arial,"Noto Nastaliq Urdu",sans-serif;color:var(--ink)}
+header{background:var(--navy);color:#fff;padding:14px max(14px,calc((100% - 1040px)/2));display:flex;align-items:center;justify-content:space-between;gap:12px;position:sticky;top:0;z-index:5;box-shadow:0 3px 12px #0f172a22}
+.brand{display:flex;align-items:center;gap:10px}.brand img{width:54px;height:54px;object-fit:contain;flex-shrink:0}.brand h1{font-size:20px;margin:0}.brand small{color:#cbdcf1;font-size:11px}
+button{border:0;border-radius:10px;padding:11px 14px;font-weight:700;cursor:pointer;font-size:14px}.primary{background:var(--blue);color:white}.primary:hover{background:var(--blue2)}.secondary{background:#e8eef8;color:#17365d}.danger{background:#fee2e2;color:#991b1b}.success{background:#dcfce7;color:#166534}.small{padding:7px 9px;font-size:12px}
+.wrap{max-width:1040px;margin:20px auto;padding:0 14px 40px}.nav{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:14px}.nav button{background:#e5eaf2;color:#334155}.nav button.active{background:var(--blue);color:white}
+.panel{background:white;border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:14px;box-shadow:0 4px 18px #0f172a08}.panel h2{font-size:17px;margin:0 0 14px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.field{display:flex;flex-direction:column;gap:6px}.full{grid-column:1/-1}label{font-size:13px;font-weight:700;color:#475569}
+input,textarea,select{width:100%;border:1px solid #cbd5e1;border-radius:9px;padding:11px;font:inherit;background:#fff;color:var(--ink);min-width:0}textarea{min-height:70px;resize:vertical}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.table-wrap{overflow-x:auto}.items{width:100%;border-collapse:collapse;margin-top:8px;min-width:480px}.items th,.items td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left;font-size:13px}.items input{padding:8px}.items .desc{min-width:135px}.totals{margin-left:auto;max-width:310px;margin-top:14px}.totalrow{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}.totalrow input{max-width:135px;text-align:right}.grand{font-size:20px;font-weight:800;color:var(--navy)}
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.stat{background:#f5f8ff;border:1px solid var(--line);padding:14px;border-radius:13px}.stat small{color:var(--muted)}.stat strong{display:block;font-size:22px;margin-top:7px;color:var(--navy)}
+.muted{color:var(--muted);font-size:12px;line-height:1.5}.hidden{display:none!important}.preview-head{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}.preview-head h2{font-size:24px;color:var(--navy)}.pill{display:inline-block;background:#eff6ff;color:#1d4ed8;padding:5px 9px;border-radius:30px;font-size:11px}
+.list-row{padding:12px 0;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:12px;align-items:center}.list-row:last-child{border:0}.list-row strong{font-size:14px}.actions{display:flex;gap:6px;flex-wrap:wrap}.logo-preview{width:68px;height:68px;object-fit:contain;border:1px dashed #cbd5e1;border-radius:12px;padding:5px}
+.notice{background:#eff6ff;border:1px solid #bfdbfe;color:#1e40af;padding:12px;border-radius:12px;font-size:13px;line-height:1.5}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:12px}
+@media(max-width:650px){.grid{grid-template-columns:1fr}.full{grid-column:auto}.cards{grid-template-columns:1fr 1fr}.panel{padding:14px}.wrap{margin-top:12px}.brand h1{font-size:18px}}
+@media print{body{background:#fff}header,.nav,.no-print,footer{display:none!important}.wrap{max-width:none;margin:0;padding:0}body *{visibility:hidden}#preview,#preview *{visibility:visible}#preview{display:block!important;position:absolute;left:0;top:0;width:100%;padding:0}.panel{border:0;box-shadow:none;padding:0;margin:0}.items{min-width:0}.items th,.items td{font-size:12px}.muted{color:#555}}
+</style></head>
+<body>
+<header><div class="brand"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4Ij48ZGVmcz48bGluZWFyR3JhZGllbnQgaWQ9ImIiIHgxPSIwIiB5MT0iMCIgeDI9IjEiIHkyPSIxIj48c3RvcCBzdG9wLWNvbG9yPSIjMzhiZGY4Ii8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjMWQ0ZWQ4Ii8+PC9saW5lYXJHcmFkaWVudD48L2RlZnM+PHJlY3QgeD0iNCIgeT0iNCIgd2lkdGg9IjEyMCIgaGVpZ2h0PSIxMjAiIHJ4PSIyOCIgZmlsbD0iIzBmMmY1NSIvPjxwYXRoIGQ9Ik0zNiAxOGg0M2wxNyAxN3Y2MUgzNnoiIGZpbGw9IndoaXRlIi8+PHBhdGggZD0iTTc5IDE4djE4aDE3IiBmaWxsPSIjYmZkYmZlIi8+PHBhdGggZD0iTTQ4IDQ5aDM2TTQ4IDYzaDM2TTQ4IDc3aDI0IiBzdHJva2U9IiMyNTYzZWIiIHN0cm9rZS13aWR0aD0iNiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PHBhdGggZD0iTTE1IDkxYzE4IDIwIDUxIDIzIDc1IDEiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzIyYzU1ZSIgc3Ryb2tlLXdpZHRoPSI5IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz48Y2lyY2xlIGN4PSI5MSIgY3k9IjkxIiByPSIyMSIgZmlsbD0idXJsKCNiKSIgc3Ryb2tlPSJ3aGl0ZSIgc3Ryb2tlLXdpZHRoPSI0Ii8+PHBhdGggZD0iTTkxIDc4djI2bTctMjBjLTItNS0xMy01LTE0IDEtMiA3IDE0IDUgMTQgMTItMSA3LTEyIDgtMTYgMiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJ3aGl0ZSIgc3Ryb2tlLXdpZHRoPSIzLjUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjwvc3ZnPg==" alt="Invoice Maker logo"><div><h1>Invoice Maker</h1><small>Create · Download · Share</small></div></div><button class="secondary" id="langBtn">اردو</button></header>
+<main class="wrap">
+<nav class="nav no-print">
+<button class="active" data-view="dashboard" data-en="Dashboard" data-ur="ڈیش بورڈ">Dashboard</button>
+<button data-view="editor" data-en="New Invoice" data-ur="نیا بل">New Invoice</button>
+<button data-view="history" data-en="Invoices" data-ur="بلوں کی ہسٹری">Invoices</button>
+<button data-view="customers" data-en="Customers" data-ur="کسٹمرز">Customers</button>
+<button data-view="settings" data-en="Settings" data-ur="سیٹنگز">Settings</button>
+</nav>
+<section id="dashboard" class="view">
+<div class="panel"><h2 data-en="Welcome to Invoice Maker" data-ur="Invoice Maker میں خوش آمدید">Welcome to Invoice Maker</h2><p class="muted" data-en="Create professional invoices for your business in seconds." data-ur="چند سیکنڈ میں اپنی دکان کے لیے پروفیشنل بل بنائیں۔">Create professional invoices for your business in seconds.</p>
+<div class="cards"><div class="stat"><small data-en="Total invoices" data-ur="کل بل">Total invoices</small><strong id="statCount">0</strong></div><div class="stat"><small data-en="Total sales" data-ur="کل سیل">Total sales</small><strong id="statSales">Rs. 0</strong></div><div class="stat"><small data-en="Customers" data-ur="کسٹمرز">Customers</small><strong id="statCustomers">0</strong></div></div>
+<div class="toolbar"><button class="primary" id="dashNew" data-en="+ Create invoice" data-ur="+ نیا بل بنائیں">+ Create invoice</button><button class="secondary" id="dashSettings" data-en="Set up your shop" data-ur="دکان کی معلومات درج کریں">Set up your shop</button></div></div>
+<div class="panel"><h2>My plan</h2><div class="cards"><div class="stat"><small>Current plan</small><strong id="planName">Free</strong></div><div class="stat"><small>Invoices this month</small><strong id="planUsage">0 / 10</strong></div><div class="stat"><small>Pro subscription</small><strong>Rs. 500/mo</strong></div></div><p class="muted" id="planHint">Free plan includes 10 saved invoices each calendar month.</p></div>
+<div class="panel"><h2 data-en="Recent invoices" data-ur="حالیہ بل">Recent invoices</h2><div id="recentList" class="muted">No invoices yet.</div></div>
+<div class="notice"><b>Privacy:</b> In this starter edition, invoices and shop details are stored in this browser on this device. Export or back up important records regularly.</div>
+</section>
+<section id="editor" class="view hidden">
+<div class="panel"><h2 data-en="Invoice details" data-ur="بل کی تفصیلات">Invoice details</h2><div class="grid">
+<div class="field"><label data-en="Shop name" data-ur="دکان کا نام">Shop name</label><input id="shopName" placeholder="Your shop name"></div>
+<div class="field"><label data-en="Invoice number" data-ur="بل نمبر">Invoice number</label><input id="invoiceNo"></div>
+<div class="field"><label data-en="Customer name" data-ur="کسٹمر کا نام">Customer name</label><input id="customer" list="customerOptions" placeholder="Customer name"><datalist id="customerOptions"></datalist></div>
+<div class="field"><label data-en="Customer phone" data-ur="کسٹمر فون نمبر">Customer phone</label><input id="phone" placeholder="03xxxxxxxxx" inputmode="tel"></div>
+<div class="field"><label data-en="Date" data-ur="تاریخ">Date</label><input id="date" type="date"></div>
+<div class="field"><label data-en="Notes" data-ur="نوٹ">Notes</label><input id="notes" placeholder="Thank you for your business"></div>
+</div></div>
+<div class="panel"><h2 data-en="Products / Services" data-ur="مصنوعات / سروسز">Products / Services</h2><div class="table-wrap"><table class="items"><thead><tr><th>Description</th><th>Qty</th><th>Price (Rs.)</th><th>Amount</th><th class="no-print"></th></tr></thead><tbody id="itemRows"></tbody></table></div>
+<div class="toolbar no-print"><button class="secondary" id="addItem">+ Add item</button></div>
+<div class="totals"><div class="totalrow"><span>Subtotal</span><strong id="subtotal">Rs. 0</strong></div><div class="totalrow"><span>Discount (Rs.)</span><input id="discount" type="number" min="0" value="0"></div><div class="totalrow grand"><span>Total</span><span id="total">Rs. 0</span></div></div>
+<div class="toolbar no-print"><button class="primary" id="previewBtn">Preview invoice</button><button class="secondary" id="saveBtn">Save invoice</button><button class="secondary" id="resetBtn">Clear form</button></div></div>
+</section>
+<section id="preview" class="view hidden"><div class="panel">
+<div class="preview-head"><div style="display:flex;gap:10px;align-items:center"><img id="pLogo" class="logo-preview hidden" alt="Shop logo"><div><h2 id="pShop">Invoice Maker</h2><div class="muted" id="pShopDetails"></div></div></div><div style="text-align:right"><span class="pill">INVOICE</span><div class="muted" id="pNo"></div><div class="muted" id="pDate"></div></div></div>
+<hr style="border:0;border-top:1px solid #e2e8f0;margin:18px 0"><b>Bill To</b><div id="pCustomer"></div><div class="muted" id="pPhone"></div>
+<div class="table-wrap"><table class="items"><thead><tr><th>Description</th><th>Qty</th><th>Price</th><th>Amount</th></tr></thead><tbody id="pRows"></tbody></table></div>
+<div class="totals"><div class="totalrow"><span>Subtotal</span><strong id="pSubtotal"></strong></div><div class="totalrow"><span>Discount</span><strong id="pDiscount"></strong></div><div class="totalrow grand"><span>Total</span><span id="pTotal"></span></div></div><p id="pNotes" class="muted" style="margin-top:28px"></p><p style="text-align:center;color:#64748b;font-size:12px;margin-top:35px">Thank you for your business!</p></div>
+<div class="toolbar no-print"><button class="primary" id="pdfBtn">Print / Save PDF</button><button class="success" id="shareBtn">Share on WhatsApp</button><button class="primary" id="sharePdfBtn">Share PDF Slip</button><button class="secondary" id="editBack">Back to edit</button></div><p class="muted no-print">Choose “Save as PDF” in your browser's print dialog to download the invoice as a PDF.</p></section>
+<section id="history" class="view hidden"><div class="panel"><h2>Saved invoices</h2><div id="historyList" class="muted">No invoices saved yet.</div><div class="toolbar"><button class="secondary" id="exportData">Export backup (JSON)</button><label class="secondary small" style="display:inline-flex;align-items:center;cursor:pointer">Import backup<input id="importData" type="file" accept=".json,application/json" hidden></label></div></div></section>
+<section id="customers" class="view hidden"><div class="panel"><h2>Customers</h2><div id="customerList" class="muted">Customers appear here when you save invoices.</div></div></section>
+<section id="settings" class="view hidden"><div class="panel"><h2>Shop settings</h2><div class="grid"><div class="field"><label>Shop name</label><input id="setShop" placeholder="Your shop name"></div><div class="field"><label>Phone</label><input id="setPhone" placeholder="03xxxxxxxxx"></div><div class="field full"><label>Address</label><textarea id="setAddress" placeholder="Shop address"></textarea></div><div class="field"><label>Logo image</label><input id="setLogo" type="file" accept="image/*"></div><div class="field"><label>Logo preview</label><img id="logoPreview" class="logo-preview hidden" alt="Logo preview"></div></div><div class="toolbar"><button class="primary" id="saveSettings">Save shop details</button></div></div>
+<div class="panel"><h2>Plans & pricing</h2><div class="grid"><div class="stat"><small>FREE</small><strong>Rs. 0</strong><p>10 invoices per month</p><p class="muted">Create, save, print and share invoices.</p></div><div class="stat"><small>PRO</small><strong>Rs. 500 / month</strong><p>Unlimited invoices</p><p class="muted">Designed for regular business use. Cloud backup and multi-device access will require the online account version.</p></div></div><div class="notice" style="margin-top:12px"><b>Subscription status:</b> Online payments and automatic Pro activation are not connected yet. This version uses local browser storage; the monthly limit is a basic on-device demonstration, not secure subscription enforcement. A backend and verified payment setup are required before selling subscriptions.</div></div>
+<div class="panel"><h2>App data</h2><p class="muted">All saved records are stored locally in this browser. Clearing browser data may remove them. Use Export backup regularly.</p><button class="danger" id="clearData">Delete all local app data</button></div></section>
+<footer>Invoice Maker · Create · Download · Share</footer>
+</main>
+<script>
+const $=id=>document.getElementById(id);let lang='en',items=[{desc:'',qty:1,price:0}],logoData='';
+const get=(k,d)=>{try{return JSON.parse(localStorage.getItem('im_'+k))??d}catch{return d}},put=(k,v)=>localStorage.setItem('im_'+k,JSON.stringify(v));
+const money=n=>'Rs. '+Number(n||0).toLocaleString('en-PK',{maximumFractionDigits:2});
+const monthKey=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')};
+function monthlyEvents(){return get('invoice_events',[]).filter(x=>x.month===monthKey())}
+function updatePlanCard(){const n=monthlyEvents().length;$('planName').textContent='Free';$('planUsage').textContent=n+' / 10';$('planHint').textContent=n>=10?'Monthly free limit reached. Pro is Rs. 500/month for unlimited invoices.':'Free plan: '+(10-n)+' invoice(s) remaining this month. Pro is Rs. 500/month for unlimited invoices.'}
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function totals(){let sub=items.reduce((s,x)=>s+(+x.qty||0)*(+x.price||0),0),dis=Math.max(0,+$('discount').value||0);return{sub,dis,total:Math.max(0,sub-dis)}}
+function renderRows(){$('itemRows').innerHTML='';items.forEach((it,i)=>{let r=document.createElement('tr');r.innerHTML=`<td><input class="desc" value="${esc(it.desc)}" data-i="${i}" data-k="desc" placeholder="Item name"></td><td><input type="number" min="0" value="${it.qty}" data-i="${i}" data-k="qty"></td><td><input type="number" min="0" value="${it.price}" data-i="${i}" data-k="price"></td><td class="amount">${money(it.qty*it.price)}</td><td class="no-print"><button class="danger small" data-remove="${i}">×</button></td>`;$('itemRows').appendChild(r)});updateTotals()}
+function updateTotals(){let t=totals();$('subtotal').textContent=money(t.sub);$('total').textContent=money(t.total)}
+$('itemRows').addEventListener('input',e=>{let i=e.target.dataset.i,k=e.target.dataset.k;if(i!==undefined){items[i][k]=k==='desc'?e.target.value:(+e.target.value||0);e.target.closest('tr').querySelector('.amount').textContent=money(items[i].qty*items[i].price);updateTotals()}});
+$('itemRows').addEventListener('click',e=>{if(e.target.dataset.remove!==undefined){items.splice(+e.target.dataset.remove,1);if(!items.length)items=[{desc:'',qty:1,price:0}];renderRows()}});
+$('addItem').onclick=()=>{items.push({desc:'',qty:1,price:0});renderRows()};$('discount').oninput=updateTotals;
+function show(view){document.querySelectorAll('.view').forEach(x=>x.classList.toggle('hidden',x.id!==view));document.querySelectorAll('.nav button').forEach(x=>x.classList.toggle('active',x.dataset.view===view));if(view==='history')renderHistory();if(view==='customers')renderCustomers();if(view==='dashboard')renderDashboard()}
+document.querySelectorAll('.nav button').forEach(b=>b.onclick=()=>show(b.dataset.view));$('dashNew').onclick=()=>newInvoice();$('dashSettings').onclick=()=>show('settings');
+function settings(){return get('settings',{})}
+function newInvoice(){if(monthlyEvents().length>=10){alert('Your Free plan limit of 10 invoices for this month has been reached. Pro costs Rs. 500/month for unlimited invoices.');show('settings');return}let s=settings();$('shopName').value=s.name||'';$('invoiceNo').value='INV-'+Date.now().toString().slice(-7);$('customer').value='';$('phone').value='';$('date').value=new Date().toISOString().slice(0,10);$('notes').value='Thank you for your business';$('discount').value=0;items=[{desc:'',qty:1,price:0}];renderRows();show('editor')}
+function snapshot(){let t=totals(),s=settings();return{id:$('invoiceNo').value||'INV-'+Date.now(),date:$('date').value,shop:$('shopName').value||s.name||'Invoice Maker',shopPhone:s.phone||'',address:s.address||'',logo:s.logo||'',customer:$('customer').value.trim(),phone:$('phone').value.trim(),notes:$('notes').value,items:items.map(x=>({...x})),...t}}
+function preview(){let d=snapshot();$('pShop').textContent=d.shop;$('pShopDetails').textContent=[d.address,d.shopPhone].filter(Boolean).join(' · ');$('pNo').textContent=d.id;$('pDate').textContent=d.date;$('pCustomer').textContent=d.customer||'—';$('pPhone').textContent=d.phone;$('pRows').innerHTML=d.items.map(x=>`<tr><td>${esc(x.desc||'—')}</td><td>${x.qty}</td><td>${money(x.price)}</td><td>${money(x.qty*x.price)}</td></tr>`).join('');$('pSubtotal').textContent=money(d.sub);$('pDiscount').textContent=money(d.dis);$('pTotal').textContent=money(d.total);$('pNotes').textContent=d.notes;$('pLogo').src=d.logo;$('pLogo').classList.toggle('hidden',!d.logo);show('preview')}
+$('previewBtn').onclick=preview;$('editBack').onclick=()=>show('editor');$('pdfBtn').onclick=()=>window.print();
+$('saveBtn').onclick=()=>{let d=snapshot();if(!d.customer&&!d.items.some(x=>x.desc)){alert('Please add a customer or at least one product.');return}let a=get('invoices',[]);let idx=a.findIndex(x=>x.id===d.id);if(idx<0&&monthlyEvents().length>=10){alert('Your Free plan limit of 10 invoices for this month has been reached. Pro costs Rs. 500/month for unlimited invoices.');show('settings');return}if(idx>=0)a[idx]=d;else{a.unshift(d);let ev=get('invoice_events',[]);ev.push({id:d.id,month:monthKey(),createdAt:Date.now()});put('invoice_events',ev)}put('invoices',a);putCustomer(d);alert('Invoice saved on this device.');renderDashboard()};
+function putCustomer(d){if(!d.customer)return;let a=get('customers',[]),i=a.findIndex(x=>x.name.toLowerCase()===d.customer.toLowerCase());let c={name:d.customer,phone:d.phone};if(i>=0)a[i]=c;else a.push(c);put('customers',a)}
+function renderHistory(){let a=get('invoices',[]);$('historyList').innerHTML=a.length?a.map((d,i)=>`<div class="list-row"><div><strong>${esc(d.customer||'Walk-in customer')}</strong><div class="muted">${esc(d.id)} · ${esc(d.date||'')}</div><b>${money(d.total)}</b></div><div class="actions"><button class="secondary small" data-view-invoice="${i}">View</button><button class="danger small" data-del-invoice="${i}">Delete</button></div></div>`).join(''):'No invoices saved yet.'}
+$('historyList').addEventListener('click',e=>{let a=get('invoices',[]),i=+(e.target.dataset.viewInvoice??e.target.dataset.delInvoice);if(e.target.dataset.viewInvoice!==undefined){loadInvoice(a[i]);preview()}if(e.target.dataset.delInvoice!==undefined&&confirm('Delete this invoice?')){a.splice(i,1);put('invoices',a);renderHistory();renderDashboard()}});
+function loadInvoice(d){$('shopName').value=d.shop;$('invoiceNo').value=d.id;$('date').value=d.date;$('customer').value=d.customer;$('phone').value=d.phone;$('notes').value=d.notes;$('discount').value=d.dis;items=d.items.map(x=>({...x}));renderRows()}
+function renderCustomers(){let a=get('customers',[]);$('customerList').innerHTML=a.length?a.map(c=>`<div class="list-row"><div><strong>${esc(c.name)}</strong><div class="muted">${esc(c.phone||'No phone')}</div></div><button class="secondary small" data-customer="${esc(c.name)}">New invoice</button></div>`).join(''):'Customers appear here when you save invoices.'}
+$('customerList').addEventListener('click',e=>{if(e.target.dataset.customer){newInvoice();$('customer').value=e.target.dataset.customer}})
+function renderDashboard(){let a=get('invoices',[]),c=get('customers',[]);updatePlanCard();$('statCount').textContent=a.length;$('statSales').textContent=money(a.reduce((s,x)=>s+(+x.total||0),0));$('statCustomers').textContent=c.length;$('recentList').innerHTML=a.slice(0,5).map(d=>`<div class="list-row"><div><strong>${esc(d.customer||'Walk-in')}</strong><div class="muted">${esc(d.id)} · ${esc(d.date)}</div></div><b>${money(d.total)}</b></div>`).join('')||'No invoices yet.'}
+$('saveSettings').onclick=()=>{let s={...settings(),name:$('setShop').value.trim(),phone:$('setPhone').value.trim(),address:$('setAddress').value.trim(),logo:logoData||settings().logo||''};put('settings',s);$('shopName').value=s.name;alert('Shop details saved.')};
+$('setLogo').onchange=e=>{let f=e.target.files[0];if(!f)return;if(f.size>1024*1024){alert('Please choose a logo under 1 MB.');e.target.value='';return}let r=new FileReader();r.onload=()=>{logoData=r.result;$('logoPreview').src=logoData;$('logoPreview').classList.remove('hidden')};r.readAsDataURL(f)};
+function loadSettings(){let s=settings();$('setShop').value=s.name||'';$('setPhone').value=s.phone||'';$('setAddress').value=s.address||'';if(s.logo){logoData=s.logo;$('logoPreview').src=s.logo;$('logoPreview').classList.remove('hidden')}}
+$('exportData').onclick=()=>{let blob=new Blob([JSON.stringify({invoices:get('invoices',[]),customers:get('customers',[]),settings:settings(),invoice_events:get('invoice_events',[])},null,2)],{type:'application/json'}),u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download='invoice-maker-backup.json';a.click();URL.revokeObjectURL(u)};
+$('importData').onchange=e=>{let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let d=JSON.parse(r.result);if(!Array.isArray(d.invoices))throw Error();put('invoices',d.invoices);put('customers',Array.isArray(d.customers)?d.customers:[]);put('settings',d.settings||{});put('invoice_events',Array.isArray(d.invoice_events)?d.invoice_events:[]);loadSettings();renderDashboard();alert('Backup imported successfully.')}catch{alert('Invalid backup file.')}};r.readAsText(f)};
+$('clearData').onclick=()=>{if(confirm('This permanently deletes invoices, customers and shop settings saved in this browser. Continue?')){['invoices','customers','settings','invoice_events'].forEach(k=>localStorage.removeItem('im_'+k));loadSettings();renderDashboard();alert('Local app data deleted.')}};
+async function makeInvoicePdf(d){
+ if(!window.jspdf||!window.jspdf.jsPDF) throw new Error('PDF library unavailable');
+ const {jsPDF}=window.jspdf,doc=new jsPDF({unit:'mm',format:'a4'});const L=15,R=195;let y=18;
+ doc.setFont('helvetica','bold');doc.setFontSize(20);doc.setTextColor(18,52,90);doc.text(String(d.shop||'Invoice Maker').slice(0,48),L,y);
+ doc.setFontSize(10);doc.setTextColor(80,90,105);doc.text('INVOICE',R,y,{align:'right'});y+=8;
+ doc.setFont('helvetica','normal');doc.text('Invoice: '+d.id,L,y);doc.text('Date: '+(d.date||''),R,y,{align:'right'});y+=8;doc.setDrawColor(210,220,232);doc.line(L,y,R,y);y+=9;
+ doc.setFont('helvetica','bold');doc.text('Bill To',L,y);y+=6;doc.setFont('helvetica','normal');doc.text(String(d.customer||'Walk-in customer').slice(0,55),L,y);if(d.phone){y+=5;doc.text('Phone: '+String(d.phone).slice(0,30),L,y);}
+ y+=10;doc.setFont('helvetica','bold');doc.text('Description',L,y);doc.text('Qty',125,y,{align:'right'});doc.text('Price',155,y,{align:'right'});doc.text('Amount',R,y,{align:'right'});y+=3;doc.line(L,y,R,y);y+=7;doc.setFont('helvetica','normal');
+ for(const it of d.items){const lines=doc.splitTextToSize(String(it.desc||'Item').slice(0,100),85);doc.text(lines,L,y);doc.text(String(it.qty),125,y,{align:'right'});doc.text(Number(it.price||0).toLocaleString('en-PK'),155,y,{align:'right'});doc.text(Number((+it.qty||0)*(+it.price||0)).toLocaleString('en-PK'),R,y,{align:'right'});y+=Math.max(7,lines.length*5);if(y>255){doc.addPage();y=20;}}
+ y+=3;doc.line(115,y,R,y);y+=8;doc.text('Subtotal',135,y);doc.text('Rs. '+Number(d.sub).toLocaleString('en-PK'),R,y,{align:'right'});y+=7;doc.text('Discount',135,y);doc.text('Rs. '+Number(d.dis).toLocaleString('en-PK'),R,y,{align:'right'});y+=9;
+ doc.setFont('helvetica','bold');doc.setFontSize(14);doc.setTextColor(18,52,90);doc.text('TOTAL',135,y);doc.text('Rs. '+Number(d.total).toLocaleString('en-PK'),R,y,{align:'right'});y+=15;
+ doc.setFont('helvetica','normal');doc.setFontSize(10);doc.setTextColor(90,100,110);if(d.notes)doc.text(doc.splitTextToSize(String(d.notes),170),L,y);
+ return doc.output('blob');
+}
+$('shareBtn').onclick=async()=>{
+ const d=snapshot();let num=String(d.phone||'').replace(/\D/g,'');if(num.startsWith('0'))num='92'+num.slice(1);else if(num&&!num.startsWith('92'))num='92'+num;
+ if(!num){alert('Please enter the customer WhatsApp number first.');return;}
+ try{
+  const blob=await makeInvoicePdf(d);const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=`${d.id}.pdf`;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),10000);
+  const txt=`${d.shop}\nInvoice: ${d.id}\nCustomer: ${d.customer}\n${d.items.map(x=>`${x.desc} x ${x.qty} = ${money(x.qty*x.price)}`).join('\n')}\nSubtotal: ${money(d.sub)}\nDiscount: ${money(d.dis)}\nTotal: ${money(d.total)}\nPDF slip downloaded — please attach it in this chat.\nThank you!`;
+  window.location.href='https://wa.me/'+num+'?text='+encodeURIComponent(txt);
+ }catch(e){alert('PDF could not be created. Please connect to the internet and try again.');}
+};
+
+$('sharePdfBtn').onclick=async()=>{
+ const d=snapshot();
+ try{
+  const blob=await makeInvoicePdf(d);
+  const file=new File([blob],`${d.id}.pdf`,{type:'application/pdf'});
+  if(navigator.share && navigator.canShare && navigator.canShare({files:[file]})){
+   await navigator.share({files:[file],title:'Invoice '+d.id});
+  }else{
+   const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=`${d.id}.pdf`;a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),10000);
+   alert('PDF saved to Downloads. Open WhatsApp, choose the customer chat, then Paperclip > Document to attach the PDF.');
+  }
+ }catch(e){if(e?.name!=='AbortError')alert('Could not share PDF. Please check your internet connection and try again.');}
+};
+$('resetBtn').onclick=()=>{if(confirm('Clear this invoice form?'))newInvoice()};
+$('langBtn').onclick=()=>{lang=lang==='en'?'ur':'en';$('langBtn').textContent=lang==='en'?'اردو':'English';document.documentElement.lang=lang==='ur'?'ur':'en';document.querySelectorAll('[data-en]').forEach(el=>el.textContent=el.dataset[lang]);};
+$('dashNew').onclick=newInvoice;
+if('serviceWorker'in navigator&&location.protocol.startsWith('http'))window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+loadSettings();renderRows();renderDashboard();$('date').value=new Date().toISOString().slice(0,10);$('invoiceNo').value='INV-'+Date.now().toString().slice(-7);
+</script></body></html>
